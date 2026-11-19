@@ -146,22 +146,22 @@ ARM平台的Top Byte Ignore（TBI）特性允许CPU在虚拟地址翻译时忽�
 
 ### 基线测试
 
-启动命令：
+1. 执行如下命令进行启动。
 
-```bash
-numactl --cpunodebind=1  redis-7.0.15/src/redis-server  --maxmemory 20G --maxmemory-policy allkeys-lru --port 6379  --protected-mode no --save  "" --appendonly no
-```
+  ```bash
+  numactl --cpunodebind=1  redis-7.0.15/src/redis-server  --maxmemory 20G --maxmemory-policy allkeys-lru --port 6379  --protected-mode no --save  "" --appendonly no
+  ```
 
-使用memtier_benchmark进行压测，客户端测试命令如下：
+2. 使用memtier_benchmark进行压测，客户端测试命令如下所示。
 
-```bash
-numactl --cpunodebind=1 /path/memtier_benchmark/memtier_benchmark --server=127.0.0.1 \
---port=6379 --threads=8 --clients=50 --requests=20001 \
---key-prefix=lrange:field-max_1000:redis: \
---command="$(printf 'rpush __key__'; for  i in $(seq 1 1000); do printf 'im_a_member_of_list_padding:%d' "$i";done)" --command-key-pattern=S
-```
+  ```bash
+  numactl --cpunodebind=1 /path/memtier_benchmark/memtier_benchmark --server=127.0.0.1 \
+  --port=6379 --threads=8 --clients=50 --requests=20001 \
+  --key-prefix=lrange:field-max_1000:redis: \
+  --command="$(printf 'rpush __key__'; for  i in $(seq 1 1000); do printf 'im_a_member_of_list_padding:%d' "$i";done)" --command-key-pattern=S
+  ```
 
-执行压测，记录压测结果QPS，重复执行多次，取平均值。
+3. 执行压测，记录压测结果QPS，重复执行多次，取平均值。
 
 ### 性能测试
 
