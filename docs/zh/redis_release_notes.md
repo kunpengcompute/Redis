@@ -94,16 +94,16 @@ Redis CRC16 PMULL优化需应用接入补丁并重新构建Redis，运行时自�
 |--|--|--|
 |Redis 浮点类型加速|OS|openEuler 22.03 LTS SP4、openEuler 24.03 LTS SP3|
 |Redis 浮点类型加速|Redis|Redis 7.0.15|
-|Redis 浮点类型加速|memtier-benchmark|memtier-benchmark 2.1.4|
+|Redis 浮点类型加速|memtier_benchmark|memtier_benchmark 2.1.4|
 |Redis jemalloc内存库加速|OS|openEuler 22.03 LTS SP4、openEuler 24.03 LTS SP3|
 |Redis jemalloc内存库加速|Redis|Redis 7.0.15|
-|Redis jemalloc内存库加速|memtier-benchmark|memtier-benchmark 2.1.4|
+|Redis jemalloc内存库加速|memtier_benchmark|memtier_benchmark 2.1.4|
 
 #### 硬件版本配套说明
 
 | 特性名称          | 硬件项目          | 要求说明                                      |
 | ------------- | ------------- | ----------------------------------------- |
-| Redis jemalloc内存库加速能     | 处理器           | 鲲鹏920新型号处理器、鲲鹏950处理器                 |
+| Redis jemalloc内存库加速    | 处理器           | 鲲鹏920新型号处理器、鲲鹏950处理器                 |
 | Redis 浮点类型加速| 处理器           | 鲲鹏920新型号处理器、鲲鹏950处理器                   |
 
 #### 病毒扫描结果
