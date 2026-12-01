@@ -61,7 +61,7 @@ Redis 7.0.15 物理机单实例绑numa zrange 1000场景。
 |  | openEuler 24.03 LTS SP3| 对应鲲鹏950处理器 |
 | 容器 | docker aarch64版本 | 与操作系统配套即可 |
 | Redis | 7.0.15 | - |
-| memtier-benchmark | 2.1.4 | - |
+| memtier_benchmark | 2.1.4 | - |
 | double2string optimization patch | 0003-adapt-grisu2-for-double2string.patch |- |
 
 ## 使用特性
@@ -119,13 +119,13 @@ Redis 7.0.15 物理机单实例绑numa zrange 1000场景。
 
 ### 基线测试
 
-1.启动命令：
+1. 执行如下命令进行启动。
 
    ```bash
    numactl --cpunodebind=1  redis-7.0.15/src/redis-server  --maxmemory 20G --maxmemory-policy allkeys-lru --port 6379  --protected-mode no --appendonly no
    ```
 
-2.预埋数据
+2. 预埋数据。
 
    使用memtier_benchmark进行压测，客户端测试命令参考如下，但是在执行压测时需要先预埋数据，具体参考prepare_data.py脚本：
 
@@ -215,7 +215,7 @@ Redis 7.0.15 物理机单实例绑numa zrange 1000场景。
       main()
    ```
 
-3.执行压测，记录压测结果QPS
+3. 执行压测，记录压测结果QPS。
 
    ```bash
    numactl --cpunodebind=1 memtier_benchmark/memtier_benchmark \
@@ -230,7 +230,7 @@ Redis 7.0.15 物理机单实例绑numa zrange 1000场景。
    --command-key-pattern=S
    ```
 
-4.重复执行压测，取平均值。
+4. 重复执行压测，取平均值。
 
 ### 性能测试
 
