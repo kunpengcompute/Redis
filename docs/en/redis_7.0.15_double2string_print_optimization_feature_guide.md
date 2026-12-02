@@ -1,6 +1,8 @@
 # Redis 7.0.15 Floating-Point Type Acceleration Feature Guide
 
-<!-- md-trans-meta sourceCommit=3fd807ef3a384848b68cb604076163d72b4e873d translatedAt=2026-08-17T09:53:19.740Z pushedAt=2026-08-20T03:39:55.552Z -->
+<!-- md-trans-meta sourceCommit=265351bf5bd2d238de25770ea8e42c05c40e30e3 translatedAt=2026-11-10T02:15:34.703Z pushedAt=2026-11-13T03:30:07.389Z nl=2 -->
+
+This document describes the Redis 7.0.15 floating-point type acceleration feature. This feature switches glibc's built-in floating-point printing algorithm to the grisu2 algorithm to improve printing performance. It applies to scenarios where Redis 7.0.15 is deployed on new Kunpeng 920 processor models or Kunpeng 950 processors.
 
 ## Feature Description
 
@@ -17,7 +19,6 @@ This feature switches glibc's built-in floating-point printing algorithm to the 
 **Restrictions**
 
 - Mapping between OSs and processors: openEuler 22.03 LTS SP4 corresponds to the new Kunpeng 920 processor model, and openEuler 24.03 LTS SP3 corresponds to the Kunpeng 950 processor.
-
 - Redis 7.0.15 is mandatory, with the grisu2 for double2string optimization patch (`0003-adapt-grisu2-for-double2string.patch`) being applied.
 
 **Feature Interactions**
@@ -28,11 +29,11 @@ None.
 
 This feature applies to Redis 7.0.15 deployed on the Arm platform (new Kunpeng 920 processor model or Kunpeng 950 processor). It boosts the performance of floating-point printing via algorithm optimization. Its typical application scenario includes:
 
-- `zrange` test on Redis 7.0.15 running as a single instance with NUMA binding on a physical machine.
+`zrange` test on Redis 7.0.15 running as a single instance with NUMA binding on a physical machine.
 
 ### Principles
 
-This feature switches Redis 7.0.15's floating‑point printing algorithm from glibc's dragon4 to grisu2, replacing bignum arithmetic operations with ordinary division and table lookup for improved performance.
+This feature switches Redis 7.0.15's floating-point printing algorithm from glibc's dragon4 to grisu2, replacing bignum arithmetic operations with ordinary division and table lookup for improved performance.
 
 ## Software Deployment/Installation
 
@@ -46,7 +47,7 @@ Table 1 lists the hardware requirement for each node in the cluster.
 
 **Table 1** Hardware requirement
 
-| Item | Specifications |
+| Item | Specification |
 | ---- | ---- |
 | CPU  | New Kunpeng 920 processor model or Kunpeng 950 processor |
 
@@ -59,11 +60,11 @@ Table 2 lists the software requirements for each node in the cluster.
 | Item | Version | Remarks |
 | ---- | ---- | ---- |
 | OS | openEuler 22.03 LTS SP4 | Corresponding to the new Kunpeng 920 processor model |
-| OS | openEuler 24.03 LTS SP3 | Corresponding to the Kunpeng 950 processor |
+|  | openEuler 24.03 LTS SP3 | Corresponding to the Kunpeng 950 processor |
 | Container | Docker AArch64 | Matching the OS |
-| Redis | 7.0.15 |  |
-| memtier-benchmark | 2.1.4 |  |
-| double2string optimization patch | <code>0003-adapt-grisu2-for-double2string.patch</code> |
+| Redis | 7.0.15 | - |
+| memtier-benchmark | 2.1.4 | - |
+| double2string optimization patch | `0003-adapt-grisu2-for-double2string.patch` | - |
 
 ## Feature Usage
 
@@ -88,9 +89,9 @@ To enable the floating-point type acceleration feature on Redis 7.0.15, you need
 3. Move `0003-adapt-grisu2-for-double2string.patch` in the Redis repository to the Redis source code directory, and apply the patch.
 
    ```bash
-   git clone https://gitcode.com/BoosKit/Redis.git
+   git clone https://gitcode.com/boostkit/Redis.git
    cd Redis
-   cp 0003-adapt-grisu2-for-double2string.patch path/redis-7.0.15
+   cp src/Redis-7.0.15/feature-patches/0003-adapt-grisu2-for-double2string.patch path/redis-7.0.15
    cd path/redis-7.0.15
    patch -p1 < 0003-adapt-grisu2-for-double2string.patch
    ```
@@ -106,7 +107,7 @@ To enable the floating-point type acceleration feature on Redis 7.0.15, you need
 5. Download the memtier_benchmark 2.1.4 source code and compile it.
 
    ```bash
-   git clone https://github.com/RedisLabs/memtier_benchmark.git
+   git clone https://gitcode.com/gh_mirrors/me/memtier_benchmark.git
    cd memtier_benchmark
    git checkout 2.1.4
    autoreconf -ivf
@@ -164,7 +165,7 @@ This document uses a single Redis 7.0.15 instance running on a physical machine,
       """
       final= {}
       num_keys =KEY_MAX - KEY_MIN + 1
-      #For a single client, the request sequence number is r=0...19999.
+      # For a single client, the request sequence number is r=0...19999.
       #If keys rotate in order, the requests that hit this key satisfy: r % num_keys == key_id.
       r = key_id - KEY_MIN
       while r < REQUESTS_PER_CLIENT:
@@ -247,10 +248,10 @@ Address space layout randomization (ASLR) is a security technology against buffe
 echo 2 >/proc/sys/kernel/randomize_va_space
 ```
 
-![](figures/en-us_image_0000002504021297.png)
+![ASLR security hardening operation screenshot: running the echo command in the command line to write 2 to randomize_va_space to enable ASLR](figures/en-us_image_0000002504021297.png)
 
 ## Change History
 
-| Date | Description |
-| ---- | ---- |
-| 2026-09-30 | This is the first official release. |
+|Version| Date   | Description         |
+|----------| ---------- | ---------------- |
+|01| 2026-09-30 | This is the first official release. |

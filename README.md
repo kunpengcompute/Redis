@@ -33,7 +33,7 @@ Kunpeng BoostKit Redis
     ├── zh
     │   ├── redis_network_async_optimization_feature_guide.md
     │   ├── redis_7.0.15_double2string_print_optimization_feature_guide.md
-    │   ├── redis_sockmap_optimization_feature_guide.
+    │   ├── redis_sockmap_optimization_feature_guide.md
     │   ├── redis_release_notes.md
     │   └── redis_7.0.15_jemalloc_optimization_feature_guide.md
 ```
