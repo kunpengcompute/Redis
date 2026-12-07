@@ -1,5 +1,9 @@
 # Redis Sockmap Optimization Feature Guide
 
+<!-- md-trans-meta sourceCommit=4fbfcf34c79d1d3316954049e2895aa3ec0288ea translatedAt=2026-11-10T02:18:09.874Z pushedAt=2026-11-13T01:55:19.154Z nl=2 -->
+
+This document describes the Redis sockmap optimization feature, which redirects packets at the socket layer through BPF programs to bypass the TCP/IP protocol stack for improved Redis access performance. It also provides the steps for installing and enabling this feature and performing performance tests on the openEuler OS. This document is intended for users who need to improve Redis access performance.
+
 ## Feature Description<a name="EN-US_TOPIC_0000002542599151"></a>
 
 ### Overview<a name="EN-US_TOPIC_0000002511119610"></a>
@@ -24,8 +28,9 @@ The Redis sockmap optimization feature stores the communication socket objects i
 
 [**Figure 1**](#sockmap-principle) shows the implementation principle.
 
-**Figure 1** Sockmap principle<a name="fig19692067534"></a><a id="sockmap-principle"></a><br>
-![](figures/en-us_sockmap_principle.png "Sockmap principle")
+**Figure 1** Sockmap principle<a name="fig19692067534"></a><a id="sockmap-principle"></a>
+
+![Sockmap principle: Application write requests are redirected by BPF programs at the socket layer directly to the target socket, bypassing the TCP/IP stack to achieve zero-copy forwarding.](figures/en-us_sockmap_principle.png "Sockmap principle")
 
 ### Constraints<a name="EN-US_TOPIC_0000002543634373"></a>
 
@@ -48,8 +53,8 @@ This document provides guidance based on specific environments. Before performin
 
 |Item|Version|Version|
 |--|--|--|
-|OS|openEuler 22.03 LTS SP4: [Link](https://repo.huaweicloud.com/openeuler/openEuler-22.03-LTS-SP4/ISO/aarch64/openEuler-22.03-LTS-SP4-everything-aarch64-dvd.iso)|openEuler 24.03 LTS SP3: [Link](https://repo.huaweicloud.com/openeuler/openEuler-24.03-LTS-SP3/ISO/aarch64/openEuler-24.03-LTS-SP3-everything-aarch64-dvd.iso)|
-|Kernel|kernel-5.10.0-216.0.0.115.oe2203sp4: [Link](https://repo.openeuler.org/openEuler-22.03-LTS-SP4/source/Packages/kernel-5.10.0-216.0.0.115.oe2203sp4.src.rpm)|kernel-6.6.0-132.0.0.111.oe2403sp3: [Link](https://dl-cdn.openeuler.openatom.cn/openEuler-24.03-LTS-SP3/source/Packages/kernel-6.6.0-132.0.0.111.oe2403sp3.src.rpm)|
+|OS|openEuler 22.03 LTS SP4: [openEuler-22.03-LTS-SP4-everything-aarch64-dvd.iso](https://repo.huaweicloud.com/openeuler/openEuler-22.03-LTS-SP4/ISO/aarch64/openEuler-22.03-LTS-SP4-everything-aarch64-dvd.iso)|openEuler 24.03 LTS SP3: [openEuler-24.03-LTS-SP3-everything-aarch64-dvd.iso](https://repo.huaweicloud.com/openeuler/openEuler-24.03-LTS-SP3/ISO/aarch64/openEuler-24.03-LTS-SP3-everything-aarch64-dvd.iso)|
+|Corresponding kernel|kernel-5.10.0-216.0.0.115.oe2203sp4: [kernel-5.10.0-216.0.0.115.oe2203sp4.src.rpm](https://repo.openeuler.org/openEuler-22.03-LTS-SP4/source/Packages/kernel-5.10.0-216.0.0.115.oe2203sp4.src.rpm)|kernel-6.6.0-132.0.0.111.oe2403sp3: [kernel-6.6.0-132.0.0.111.oe2403sp3.src.rpm](https://dl-cdn.openeuler.openatom.cn/openEuler-24.03-LTS-SP3/source/Packages/kernel-6.6.0-132.0.0.111.oe2403sp3.src.rpm)|
 
 ## Feature Installation and Enablement<a name="EN-US_TOPIC_0000002542739059"></a>
 
@@ -89,7 +94,7 @@ The following uses openEuler 22.03 LTS SP4 and kernel-5.10.0-216.0.0.115.oe2203s
     rpmbuild -bp --target=aarch64 kernel.spec
     ```
 
-    >![](public_sys-resources/icon-note.gif) **NOTE:**
+    >![](public_sys-resources/icon-note.gif) **NOTE:** 
     >rpmbuild is a tool used to build RPM packages on Linux. The `-bp` parameter indicates to execute only the preparation phase, that is, extract the source archive.
 
 6. Compile and install libbpf and bpftool.
@@ -113,7 +118,7 @@ The following uses openEuler 22.03 LTS SP4 and kernel-5.10.0-216.0.0.115.oe2203s
     - The netacc_redir program redirects socket messages.
     - The eBPF programs are automatically loaded and attached to the specified cgroup.
 
-    >![](public_sys-resources/icon-notice.gif) **NOTICE:**
+    >![](public_sys-resources/icon-notice.gif) **NOTICE:** 
     >- The Linux kernel prohibits direct sockmap operation in the user space. You need to write eBPF programs and attach them to kernel hooks such as sockops and sk_msg. eBPF runs in the kernel space and features privileged access. It uses the BPF verifier mechanism to ensure execution security.
     >- The current example contains the following preset rules. Before production deployment, evaluate and adjust the rules based on the actual application scenario.
     >- By default, the SSH port (22) is excluded. You can adjust the port filtering logic in the bpf\_sockmap\_ipv4\_insert\(\) function.
@@ -126,7 +131,7 @@ The following uses openEuler 22.03 LTS SP4 and kernel-5.10.0-216.0.0.115.oe2203s
     make
     ```
 
-    ![](figures/en-us_image_0000002511150006.png)
+    ![Terminal output of running the make command to compile netacc in step 8, showing the compilation process and completion information](figures/en-us_image_0000002511150006.png)
 
 9. Mount cgroup2 for sockmap resource management.
 
@@ -148,12 +153,13 @@ The following uses openEuler 22.03 LTS SP4 and kernel-5.10.0-216.0.0.115.oe2203s
     bpftool map show
     ```
 
-    ![](figures/en-us_image_0000002542631005.png)
+    ![Terminal output of running bpftool map show in step 11, showing a map entry named netaccsock_map, which indicates that the feature is enabled](figures/en-us_image_0000002542631005.png)
 
 12. (Optional) Perform the redis-benchmark test to measure the performance improvement when the feature is enabled. For details about the test procedure, see [Redis-benchmark Test Guide](https://www.hikunpeng.com/document/detail/en/kunpengdbs/testguide/tstg/kunpengredis-benchmark_02_0001.html). The sockmap optimization feature can improve the overall redis-benchmark performance (SET and GET) by more than 5% in non-pipeline scenarios with a configuration of 2 vCPUs and 8 GB memory. [**Figure 2**](#performance-comparison-before-and-after-the-sockmap-optimization-feature-is-used) shows the performance comparison before and after the optimization.
 
-    **Figure 2** Performance comparison before and after the sockmap optimization feature is used<a name="fig1425555114118"></a><a id="performance-comparison-before-and-after-the-sockmap-optimization-feature-is-used"></a><br>
-    ![](figures/en-us_performance_comparison_sockmap.png "Performance comparison before and after the sockmap optimization feature is enabled")
+    **Figure 2** Performance comparison before and after sockmap optimization<a name="fig1425555114118"></a><a id="performance-comparison-before-and-after-the-sockmap-optimization-feature-is-used"></a>
+
+    ![Bar chart comparing the overall redis-benchmark performance (SET and GET) before and after the sockmap optimization feature is enabled, where the bar with the feature enabled is significantly higher, indicating a clear performance improvement](figures/en-us_performance_comparison_sockmap.png "Performance comparison before and after sockmap optimization")
 
 13. (Optional) Run the following commands to disable the sockmap optimization feature.
 
@@ -170,10 +176,10 @@ Address space layout randomization (ASLR) is a security technology against buffe
 echo 2 >/proc/sys/kernel/randomize_va_space
 ```
 
-![](figures/en-us_image_0000002504021297.png)
+![Screenshot of the ASLR security hardening operation: running the echo command in the command line to write 2 to randomize_va_space to enable ASLR](figures/en-us_image_0000002504021297.png)
 
 ## Change History<a name="EN-US_TOPIC_0000002511328140"></a>
 
-|Date|Description|
-|--|--|
-|2026-03-30|The issue is the first official release.|
+|Version| Date   | Description         |
+|----------| ---------- | ---------------- |
+|01| 2026-03-30 | This is the first official release. |
