@@ -1,13 +1,12 @@
 # 版本说明书
 
-## 2026-09-30
+## 26.2.RC1
 
 ### 修改记录
 
 | 文档版本 | 发布日期   | 修改说明                                                                                                                                 |
 | ---- | ---------- | ------------------------------------------------------------------------------------------------------------------------------------ |
-| 01   | 2026-09-30 |- Redis 浮点类型加速。 |
-| 02   | 2026-09-30 |- Redis jemalloc内存库加速。 |
+| 01   | 2026-09-30 |- 首次发布Redis 浮点类型加速特性。<br>- 首次发布Redis jemalloc内存库加速特性。|
 
 ### 版本配套说明
 
@@ -15,7 +14,7 @@
 
 | 产品名称      | 产品版本     |
 | --------- | -------- |
-| BoostDB | 26.2.RC1 |
+| Kunpeng BoostKit | 26.2.RC1 |
 
 #### 软件版本配套说明
 
@@ -23,17 +22,17 @@
 |--|--|--|
 |Redis 浮点类型加速|OS|openEuler 22.03 LTS SP4、openEuler 24.03 LTS SP3|
 |Redis 浮点类型加速|Redis|Redis 7.0.15|
-|Redis 浮点类型加速|memtier-benchmark|memtier-benchmark 2.1.4|
+|Redis 浮点类型加速|memtier_benchmark|memtier_benchmark 2.1.4|
 |Redis jemalloc内存库加速|OS|openEuler 22.03 LTS SP4、openEuler 24.03 LTS SP3|
 |Redis jemalloc内存库加速|Redis|Redis 7.0.15|
-|Redis jemalloc内存库加速|memtier-benchmark|memtier-benchmark 2.1.4|
+|Redis jemalloc内存库加速|memtier_benchmark|memtier_benchmark 2.1.4|
 
 #### 硬件版本配套说明
 
 | 特性名称          | 硬件项目          | 要求说明                                      |
 | ------------- | ------------- | ----------------------------------------- |
-| Redis rpush场景内存管理优化提升性能     | 处理器           | 鲲鹏920新型号处理器、鲲鹏950处理器                 |
-| Redis zrange场景浮点数打印性能提升| 处理器           | 鲲鹏920新型号处理器、鲲鹏950处理器                   |
+| Redis jemalloc内存库加速    | 处理器           | 鲲鹏920新型号处理器、鲲鹏950处理器                 |
+| Redis 浮点类型加速| 处理器           | 鲲鹏920新型号处理器、鲲鹏950处理器                   |
 
 #### 病毒扫描结果
 
@@ -47,11 +46,11 @@
 
 #### 更新说明
 
-##### Redis rpush场景内存管理优化提升性能
+##### Redis jemalloc内存库加速
 
 通过jemalloc pointer-tag、tcache等优化单实例2C2T rpush场景下性能提升5%。
 
-##### Redis zrange场景浮点数打印性能提升
+##### Redis 浮点类型加速
 
 通过fpconv热点等优化物理机单实例绑numa下zrange场景下浮点数打印性能提升。
 
@@ -63,7 +62,7 @@
 
 无
 
-## 2026-06-30
+## 26.1.RC1
 
 ### 修改记录
 
@@ -77,7 +76,7 @@
 
 | 产品名称      | 产品版本     |
 | --------- | -------- |
-| BoostDB | 26.1.RC1 |
+| Kunpeng BoostKit | 26.1.RC1 |
 
 #### 软件版本配套说明
 
@@ -127,7 +126,7 @@
 
 您可以通过访问[开源仓](https://gitcode.com/boostkit/Redis/tree/master/docs)浏览和获取相关文档。
 
-## 2026-03-30
+## 26.0.RC1
 
 ### 修改记录
 
@@ -141,7 +140,7 @@
 
 | 产品名称      | 产品版本     |
 | --------- | -------- |
-| BoostDB | 26.0.RC1 |
+| Kunpeng BoostKit | 26.0.RC1 |
 
 #### 软件版本配套说明
 
@@ -190,7 +189,7 @@
 
 您可以通过访问[开源仓](https://gitcode.com/boostkit/Redis/tree/master/docs)浏览和获取相关文档。
 
-## 2025-12-30
+## 25.3.0
 
 ### 修改记录
 
@@ -204,7 +203,7 @@
 
 | 产品名称      | 产品版本     |
 | --------- | -------- |
-| BoostDB | 25.3.0 |
+| Kunpeng BoostKit | 25.3.0 |
 
 #### 软件版本配套说明
 

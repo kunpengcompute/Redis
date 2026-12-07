@@ -1,18 +1,23 @@
 # Redis Network Optimization Features
 
+<!-- md-trans-meta sourceCommit=4fbfcf34c79d1d3316954049e2895aa3ec0288ea translatedAt=2026-11-10T02:15:32.345Z pushedAt=2026-11-13T03:09:38.896Z nl=2 -->
+
+This document introduces the Redis network optimization features, providing the Kunpeng Redis Asynchronous I/O (KRAIO) solution, the Redis 6.0.20/7.0.15 adaptation patches, and supporting documentation. The features improve throughput by enabling asynchronous and batch Redis network I/O processing. This document is intended for users who need to use the Redis network asynchronization and sockmap optimization patches.
+
 ## Project Brand Name
 
 Kunpeng BoostKit Redis
 
 ## Change Notification
 
-- [2026-03-05] Reconstructed `README`.
-- [2025-03-30] Released the user guide and release notes for the Redis network asynchronization feature.
-- [2025-02-28] Supported the network asynchronous optimization capability of Redis 7.0.15.
+- [2026-09-30]: Released the Redis floating-point type acceleration feature and the Redis jemalloc memory library acceleration feature.
+- [2026-06-30]: Continuously optimized the Redis network asynchronization feature.
+- [2026-03-05]: Restructured the *README_en*.
+- [2025-03-30]: Added the Redis network asynchronization feature guide and release notes.
 
 ## Project Introduction
 
-This repository provides content related to Redis network asynchronization. The core capability is the Kunpeng Redis Asynchronous I/O (KRAIO) solution and its patches.
+This repository provides content related to Redis network asynchronization. The core capability is the KRAIO solution and its patches.
 
 Asynchronous batch processing of Redis network I/O operations can reduce system calls and context switching, thus improving throughput. Currently, this repository provides the adaptation patches and documents for Redis 6.0.20 and 7.0.15.
 
@@ -29,12 +34,23 @@ Asynchronous batch processing of Redis network I/O operations can reduce system 
     ├── LICENSE
     ├── en
     │   ├── redis_network_async_optimization_feature_guide.md
-    │   ├── redis_network_async_optimization_release_notes.md
+    │   ├── redis_7.0.15_double2string_print_optimization_feature_guide.md
     │   ├── redis_sockmap_optimization_feature_guide.md
-    │   └── redis_sockmap_optimization_release_notes.md
+    │   ├── redis_release_notes.md
+    │   └── redis_7.0.15_jemalloc_optimization_feature_guide.md
 ```
 
-## Feature Overview
+## Feature Introduction
+
+### Redis 7.0.15 Floating-Point Type Acceleration
+
+- Feature guide: `docs/en/redis_7.0.15_double2string_print_optimization_feature_guide.md`
+- Adaptation patch: `0003-adapt-grisu2-for-double2string.patch`
+
+### Redis jemalloc Memory Library Acceleration
+
+- Feature guide: `docs/en/redis_7.0.15_jemalloc_optimization_feature_guide.md`
+- Adaptation patch: `0002-adapt-jemalloc-arm64-pointer-tag-and-gc.patch`
 
 ### Redis 6.0.20 Network Asynchronization
 
@@ -50,26 +66,26 @@ Asynchronous batch processing of Redis network I/O operations can reduce system 
 ### Redis Sockmap Optimization
 
 - Feature guide: `docs/en/redis_sockmap_optimization_feature_guide.md`
-- Release notes: `docs/en/redis_sockmap_optimization_release_notes.md`
+- Release notes: `docs/en/redis_release_notes.md`
 
 ## Release Notes
 
 The release notes include the software version mapping, feature changes, and issue description. For details, see:
 
-- `docs/en/redis_network_async_optimization_release_notes.md`
+- `docs/en/redis_release_notes.md`
 
 ## Quick Start
 
 The following uses Redis 7.0.15 as an example.
 
 ```bash
-# (1) Prepare kraio and install the library file.
+# 1) Prepare kraio and install the library files.
 cd kraio
 make -j4
 cp ./libkraio.so /usr/lib64
 cp ./include/kraio.h /usr/include
 
-# (2) Apply the patch and compile Redis.
+# 2) Apply the patch and compile Redis.
 cd /path/to/redis-7.0.15
 cp /path/to/Redis/redis-7.0.15-adapt-iouring.patch .
 patch -p1 < redis-7.0.15-adapt-iouring.patch
@@ -83,22 +99,23 @@ For details about the environment preparation, configuration, and verification, 
 
 ## Related Documents
 
-| Document| Description|
+| Document | Description |
 |--|--|
-| `docs/en/redis_network_async_optimization_feature_guide.md` | Feature description, environment deployment, and verification process|
-| `docs/en/redis_network_async_optimization_release_notes.md` | Version mapping and change description|
-| `docs/en/redis_sockmap_optimization_feature_guide.md` | Sockmap optimization feature description|
-| `docs/en/redis_sockmap_optimization_release_notes.md` | Sockmap optimization version description|
+| `docs/en/redis_network_async_optimization_feature_guide.md` | Network asynchronization feature description, environment deployment, and verification process |
+| `docs/en/redis_release_notes.md` | Version mapping and change description |
+| `docs/en/redis_sockmap_optimization_feature_guide.md` | Sockmap optimization feature description |
+| `docs/en/redis_7.0.15_double2string_print_optimization_feature_guide.md` | Redis 7.0.15 floating-point type acceleration feature description |
+| `docs/en/redis_7.0.15_jemalloc_optimization_feature_guide.md` | Redis jemalloc memory library acceleration feature description |
 
 ## Compatibility Information
 
-| Component| Version|
+| Component | Version |
 |--|--|
 | OS | openEuler 22.03 LTS SP4 |
 | Redis | 6.0.20 / 7.0.15 |
-| Kernel (example)| kernel-5.10.0-275.0.0.178.oe2203sp4.aarch64.rpm |
+| Kernel (example) | `kernel-5.10.0-275.0.0.178.oe2203sp4.aarch64.rpm` |
 
-## Constraints and Precautions
+## Tool Constraints and Precautions
 
 - This repository provides only patches and documents related to Redis network asynchronization, and does not provide the complete Redis source code.
 - Ensure that the system environment and kernel version meet the requirements specified in the documents.

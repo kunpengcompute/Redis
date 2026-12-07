@@ -2,7 +2,7 @@
 
 <!-- md-trans-meta sourceCommit=3fd807ef3a384848b68cb604076163d72b4e873d translatedAt=2026-08-17T09:53:00.456Z pushedAt=2026-08-20T03:39:59.812Z -->
 
-## 2026-09-30
+## 26.2.RC1
 
 ### Change History
 
@@ -65,7 +65,7 @@ None
 
 None
 
-## 2026-06-30
+## 26.1.RC1
 
 ### Change History
 
@@ -129,7 +129,7 @@ None
 
 Visit the [open-source repository](https://gitcode.com/boostkit/Redis/tree/master/docs) to view or download required documents.
 
-## 2026-03-30
+## 26.0.RC1
 
 ### Change History
 
@@ -192,7 +192,7 @@ None
 
 Visit the [open-source repository](https://gitcode.com/boostkit/Redis/tree/master/docs) to view or download required documents.
 
-## 2025-12-30
+## 25.3.0
 
 ### Change History
 
@@ -206,7 +206,7 @@ Visit the [open-source repository](https://gitcode.com/boostkit/Redis/tree/maste
 
 | Product Name     | Version    |
 | --------- | -------- |
-| BoostDB | 25.3.0 |
+| Kunpeng Boostkit | 25.3.0 |
 
 #### Software Version Mapping
 

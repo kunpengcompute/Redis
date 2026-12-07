@@ -1,12 +1,14 @@
 # Redis jemalloc Memory Library Acceleration Feature Guide
 
-<!-- md-trans-meta sourceCommit=3fd807ef3a384848b68cb604076163d72b4e873d translatedAt=2026-08-17T09:52:48.980Z pushedAt=2026-08-20T03:39:57.815Z -->
+<!-- md-trans-meta sourceCommit=265351bf5bd2d238de25770ea8e42c05c40e30e3 translatedAt=2026-11-10T02:15:34.203Z pushedAt=2026-11-13T03:09:35.712Z nl=2 -->
+
+This document describes the Redis jemalloc memory library acceleration feature. It explains how to enable Arm-based Top Byte Ignore (TBI) for jemalloc optimization on the new Kunpeng 920 processor model or Kunpeng 950 processor, and how to test its performance. It is intended for users who deploy Redis 7.0.15 on openEuler.
 
 ## Feature Description
 
 ### Overview
 
-This document describes how to enable Arm-based Top Byte Ignore (TBI) for jemalloc optimization on the new Kunpeng 920 processor model or Kunpeng 950 processor running openEuler, along with the corresponding performance testing methodology.
+This document describes how to enable Arm-based TBI for jemalloc optimization on the new Kunpeng 920 processor model or Kunpeng 950 processor running openEuler, along with the corresponding performance testing methodology.
 
 With TBI enabled, the CPU ignores the most significant byte (bits[63:56]) of a 64-bit virtual address during address translation, and uses only the lower bits for addressing. This allows the upper eight bits of a pointer to be used by user software for storing additional information without affecting the actual memory access. This feature leverages this capability to optimize jemalloc's size-class-index acquisition. It eliminates cache misses and other issues caused by accessing the global radix tree (rtree) structure, thereby significantly improving the acquisition efficiency.
 
@@ -19,9 +21,7 @@ This feature improves memory allocation efficiency by optimizing the size-class-
 **Restrictions**
 
 - This feature can be enabled only on the new Kunpeng 920 processor model and Kunpeng 950 processor, which requires hardware support for the Arm-based TBI feature.
-
 - The OS must be openEuler 22.03 LTS SP4 (for the new Kunpeng 920 processor model) or openEuler 24.03 LTS SP3 (for the Kunpeng 950 processor).
-
 - Redis 7.0.15 is mandatory, with the jemalloc optimization patch (`0002-adapt-jemalloc-arm64-pointer-tag-and-gc.patch`) being applied.
 
 **Feature Interactions**
@@ -48,28 +48,28 @@ This document provides guidance based on the new Kunpeng 920 processor model, Ku
 
 **Hardware Requirements**
 
-Table 1 lists the hardware requirement for each node in the cluster.
+[Table 1](#hardware-requirement) lists the hardware requirement for each node in the cluster.
 
-**Table 1** Hardware requirement
+**Table 1** Hardware requirement<a id="hardware-requirement"></a>
 
-| Item | Specifications |
+| Item | Specification |
 | ---- | ---- |
 | CPU  | New Kunpeng 920 processor model or Kunpeng 950 processor |
 
 **OS and Software Requirements**
 
-Table 2 lists the software requirements for each node in the cluster.
+[Table 2](#os-and-software-requirements) lists the software requirements for each node in the cluster.
 
-**Table 2** OS and software requirements<a id="section10405204515189"></a>
+**Table 2** OS and software requirements<a id="os-and-software-requirements"></a>
 
 | Item | Version | Remarks |
 | ---- | ---- | ---- |
 | OS | openEuler 22.03 LTS SP4 | Corresponding to the new Kunpeng 920 processor model |
-| OS | openEuler 24.03 LTS SP3 | Corresponding to the Kunpeng 950 processor |
+|  | openEuler 24.03 LTS SP3 | Corresponding to the Kunpeng 950 processor |
 | Container | Docker AArch64 | Matching the OS |
 | Redis | 7.0.15 |  |
 | memtier-benchmark | 2.1.4 |  |
-| jemalloc optimization patch | <code>0002-adapt-jemalloc-arm64-pointer-tag-and-gc.patch</code> |  |
+| jemalloc optimization patch | `0002-adapt-jemalloc-arm64-pointer-tag-and-gc.patch` |  |
 
 ## Feature Usage
 
@@ -94,13 +94,17 @@ To enable Arm-based TBI for jemalloc optimization on Redis 7.0.15, you need to a
 3. Move `0002-adapt-jemalloc-arm64-pointer-tag-and-gc.patch` in the Redis repository to the Redis source code directory, and apply the patch.
 
    ```bash
-   git clone https://gitcode.com/BoosKit/Redis.git
+   git clone https://gitcode.com/boostkit/Redis.git
    cd Redis
-   cp 0002-adapt-jemalloc-arm64-pointer-tag-and-gc.patch path/redis-7.0.15
+   cp src/Redis-7.0.15/feature-patches/0002-adapt-jemalloc-arm64-pointer-tag-and-gc.patch path/redis-7.0.15
    cd path/redis-7.0.15
    patch -p1 < 0002-adapt-jemalloc-arm64-pointer-tag-and-gc.patch
    ```
 
+   > ![](public_sys-resources/icon-note.gif) **NOTE:**
+   > 
+   > Replace `path/redis-7.0.15` with the actual path.
+   
 4. Recompile Redis 7.0.15.
 
    ```bash
@@ -108,11 +112,15 @@ To enable Arm-based TBI for jemalloc optimization on Redis 7.0.15, you need to a
    make distclean
    make -j
    ```
+   
+   > ![](public_sys-resources/icon-note.gif) **NOTE:**
+   > 
+   > Replace `path/redis-7.0.15` with the actual path.
 
 5. Download the memtier_benchmark 2.1.4 source code and compile it.
 
    ```bash
-   git clone https://github.com/RedisLabs/memtier_benchmark.git
+   git clone https://gitcode.com/gh_mirrors/me/memtier_benchmark.git
    cd memtier_benchmark
    git checkout 2.1.4
    autoreconf -ivf
@@ -125,7 +133,6 @@ To enable Arm-based TBI for jemalloc optimization on Redis 7.0.15, you need to a
 ### Docker Container Creation
 
 1. Install Docker as instructed in [Docker Installation Guide](https://www.hikunpeng.com/document/detail/en/kunpengcpfs/ecosystemEnable/Docker/kunpengdocker_03_0001.html).
-
 2. Create a Docker container.
 
    ```bash
@@ -153,7 +160,7 @@ Use memtier_benchmark for stress testing. The client test command is as follows:
 numactl --cpunodebind=1 /path/memtier_benchmark/memtier_benchmark --server=127.0.0.1 \
 --port=6379 --threads=8 --clients=50 --requests=20001 \
 --key-prefix=lrange:field-max_1000:redis: \
---command="$(printf 'rpush __key__'; for  i in $(seq 1 1000); do printf 'im_a_member_of_list_pading:%d' "$i";done)" --command-key-pattern=S
+--command="$(printf 'rpush __key__'; for  i in $(seq 1 1000); do printf 'im_a_member_of_list_padding:%d' "$i";done)" --command-key-pattern=S
 ```
 
 Run the stress test multiple times, record the QPS for each run, and compute the average.
@@ -172,10 +179,10 @@ Address space layout randomization (ASLR) is a security technology against buffe
 echo 2 >/proc/sys/kernel/randomize_va_space
 ```
 
-![](figures/en-us_image_0000002504021297.png)
+![Screenshot of ASLR security hardening: running the echo command in the command line to write 2 to randomize_va_space to enable ASLR](figures/en-us_image_0000002504021297.png)
 
 ## Change History
 
-| Date | Description |
-| ---- | ---- |
-| 2026-09-30 | This is the first official release. |
+|Version| Date   | Description         |
+|----------| ---------- | ---------------- |
+|01| 2026-09-30 | This is the first official release. |

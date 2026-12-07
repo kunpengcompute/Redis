@@ -1,12 +1,16 @@
 # Redis Network Asynchronization Feature Guide
 
+<!-- md-trans-meta sourceCommit=4fbfcf34c79d1d3316954049e2895aa3ec0288ea translatedAt=2026-11-10T02:16:23.814Z pushedAt=2026-11-13T03:09:37.201Z nl=2 -->
+
+This document describes the Redis network asynchronization feature. The feature implements the Kunpeng Redis Asynchronous I/O (KRAIO) algorithm in open-source Redis via patch files and the KRAIO library, and configures the KRAIO affinity kernel to enable non-blocking execution of Redis services for higher throughput. This document is intended for users who deploy Redis and verify Redis performance on new Kunpeng 920 processor models or Kunpeng 950 processors running the openEuler OS.
+
 ## Feature Description<a name="EN-US_TOPIC_0000002518399378"></a>
 
-This document describes how to deploy and enable the Redis network asynchronization feature and test its performance on the openEuler OS running on Kunpeng 920 series processors and Kunpeng 950 processors.
+This document describes how to enable the Redis network asynchronization feature and test its performance on new Kunpeng 920 processor models and Kunpeng 950 processors running the openEuler OS.
 
-Kunpeng Redis Asynchronous I/O (KRAIO) is a batch asynchronous I/O algorithm developed by Kunpeng. The Redis network asynchronization feature enhances performance by offloading network I/O operations to KRAIO for asynchronous batch processing. This reduces system calls and context switching, enabling non-blocking Redis operations and significantly improving throughput. When the submission queue polling (sqpoll) mode is enabled, KRAIO utilizes a dedicated kernel thread to automatically handle network I/O events, eliminating the need for system calls during I/O operations.
+KRAIO is a batch asynchronous I/O algorithm developed by Kunpeng. The Redis network asynchronization feature enhances performance by offloading network I/O operations to KRAIO for asynchronous batch processing. This reduces system calls and context switching, enabling non-blocking Redis operations and improving throughput. When the submission queue polling (sqpoll) mode is enabled, KRAIO utilizes a dedicated kernel thread to automatically handle network I/O events, eliminating the need for system calls during I/O operations.
 
-The Redis network asynchronization feature implements the KRAIO algorithm via patch files and the KRAIO library to enhance the open-source Redis database. It establishes KRAIO kernel affinity and utilizes the innovative batch asynchronous I/O algorithm for improved performance.
+The Redis network asynchronization feature implements the KRAIO algorithm via patch files and the KRAIO library to enhance the open-source Redis database. It configures the KRAIO affinity kernel and utilizes the innovative batch asynchronous I/O algorithm for improved performance.
 
 ## Setting Up the Environment and Networking<a name="EN-US_TOPIC_0000002549759227"></a>
 
@@ -16,30 +20,30 @@ This document provides guidance based on the Kunpeng server and openEuler OS. Be
 
 **Table 1** Hardware requirements<a id="hardware-requirements"></a>
 
-| Item | Specifications                 |
+| Item  | Specification                  |
 | --- | ------------------- |
-| CPU | Kunpeng 920 series or Kunpeng 950|
-| NIC | 2 × 25GE NIC          |
+| CPU | New Kunpeng 920 processor model or Kunpeng 950 processor |
+| NIC  | 2 × 25GE NIC           |
 
 **Table 2** OS and software requirements<a id="os-and-software-requirements"></a>
 
-| Item         | Version                                                  | How to Obtain                                                                                                                                                                                                    |
-| ----------- | ---------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| OS       | openEuler 22.03 LTS SP4                              | [Link](https://www.openeuler.org/en/download/archive/detail/?version=openEuler%252022.03%2520LTS%2520SP4)                                                                                               |
-| Container         | openEuler-docker.aarch64.tar.xz                      | [Link](https://dl-cdn.openeuler.openatom.cn/openEuler-22.03-LTS-SP4/docker_img/aarch64/openEuler-docker.aarch64.tar.xz)                                                                                 |
-| Redis       | 6.0.20                                               | [Link](https://download.redis.io/releases/redis-6.0.20.tar.gz)                                                                                                                                          |
-| Redis       | 7.0.15                                               | [Link](https://download.redis.io/releases/redis-7.0.15.tar.gz)                                                                                                                                          |
-| KRAIO affinity kernel  | kernel-5.10.0-275.0.0.178.oe2203sp4.aarch64.rpm or later| Click the [link](https://repo.openeuler.org/openEuler-22.03-LTS-SP4/update/aarch64/Packages/), search for <code>kernel-5.10.0</code> on the page, and download the latest kernel version. The kernel file name is in the format of <code>kernel-5.10.0-xxx.0.0.xxx.oe2203sp4.aarch64.rpm</code>, where <code>xxx</code> indicates the version. A larger value of <code>xxx</code> indicates a later version.|
-| KRAIO patch | 0001-adapt-iouring.patch                   | Only Redis 6.0.20 is supported.<br>[Link](https://gitcode.com/boostkit/Redis/blob/master/src/Redis-6.0.20/feature-patches/0001-adapt-iouring.patch)                                                                                                 |
-| KRAIO patch | 0001-adapt-iouring.patch                     | Only Redis 7.0.15 is supported.<br>[Link](https://gitcode.com/boostkit/Redis/blob/master/src/Redis-7.0.15/feature-patches/0001-adapt-iouring.patch)                                                                                                 |
-| KRAIO library     | libkraio.so and kraio.h                                 | Redis 7.0.15 and Redis 6.0.20 are supported.<br>[Link](https://gitcode.com/boostkit/Redis/releases/download/BoostDB_Redis_2026630_with_kraio/kraio.zip)                                                                                   |
+| Item  | Version  | How to Obtain  |
+| ------| ----- | -------- |
+| OS        | openEuler 22.03 LTS SP4                              | [openEuler 22.03 LTS SP4 archive download page](https://www.openeuler.org/en/download/archive/detail/?version=openEuler%252022.03%2520LTS%2520SP4)                                                                                                |
+| Container | openEuler-docker.aarch64.tar.xz| [openEuler-docker.aarch64.tar.xz](https://dl-cdn.openeuler.openatom.cn/openEuler-22.03-LTS-SP4/docker_img/aarch64/openEuler-docker.aarch64.tar.xz)    |
+| Redis| 6.0.20  | [redis-6.0.20.tar.gz](https://download.redis.io/releases/redis-6.0.20.tar.gz)  |
+| Redis | 7.0.15 | [redis-7.0.15.tar.gz](https://download.redis.io/releases/redis-7.0.15.tar.gz)|
+| KRAIO affinity kernel   | kernel-5.10.0-275.0.0.178.oe2203sp4.aarch64.rpm or later | Click the [`Packages` directory of the openEuler 22.03 LTS SP4 update repository](https://repo.openeuler.org/openEuler-22.03-LTS-SP4/update/aarch64/Packages/), search for `kernel-5.10.0` on the page, and download the latest kernel version. The kernel file name is in the format of `kernel-5.10.0-xxx.0.0.xxx.oe2203sp4.aarch64.rpm`, where a larger `xxx` indicates a later version. |
+| KRAIO patch | 0001-adapt-iouring.patch                  | Only adapts to Redis 6.0.20.<br>[`0001-adapt-iouring.patch` source file for Redis 6.0.20](https://gitcode.com/boostkit/Redis/blob/master/src/Redis-6.0.20/feature-patches/0001-adapt-iouring.patch)                                                                                                  |
+| KRAIO patch | 0001-adapt-iouring.patch                    | Only adapts to Redis 7.0.15.<br>[`0001-adapt-iouring.patch` source file for Redis 7.0.15](https://gitcode.com/boostkit/Redis/blob/master/src/Redis-7.0.15/feature-patches/0001-adapt-iouring.patch)  |
+| KRAIO library  | libkraio.so and kraio.h| Adapts to Redis 7.0.15 and Redis 6.0.20.<br>[`kraio.zip` containing `libkraio.so` and `kraio.h` of the KRAIO library](https://gitcode.com/boostkit/Redis/releases/download/BoostDB_Redis_2026630_with_kraio/kraio.zip)|
 
 > ![](public_sys-resources/icon-note.gif) **NOTE:**
 >
 > - This document verifies Redis performance optimization in a Docker-based environment with bond4 and IPVLAN configurations.
 > - This document uses Redis 7.0.15 as an example to describe how to install and enable this feature, as well as how to test its functions and performance. For Redis 6.0.20, you may follow the same instructions, but be sure to update the version number accordingly in all commands.
-> - If the OS uses an openEuler kernel, kernel-5.10.0-275.0.0.178 or later is required. For earlier versions, the patches of bugfix and features such as affinity and timer wakeup must be installed.
-> - If the OS uses a non-openEuler kernel, the kernel version 5.10 or later is required, and the patches of bugfix and features such as affinity and timer wakeup must be installed.
+> - If the OS uses the openEuler kernel, kernel-5.10.0-275.0.0.178 or later is required. If this requirement is not met, you need to apply targeted patches for features such as affinity and timer wakeup, as well as bugfix patches.
+> - If the OS uses a non-openEuler kernel, the kernel version must be 5.10 or later, and you need to apply targeted patches for features such as affinity and timer wakeup, as well as bugfix patches.
 
 ### Replacing the Affinity Kernel<a name="EN-US_TOPIC_0000002549759231"></a>
 
@@ -47,7 +51,7 @@ The network asynchronization feature requires a specific kernel version. Therefo
 
 **Using the CLI<a name="section9307191317373"></a>**
 
-1. Refer to [**Table 2**](#os-and-software-requirements) to download the KRAIO affinity kernel RPM package to the target environment and run the following command in the affinity kernel directory:
+1. Refer to [Table 2](#os-and-software-requirements) to download the KRAIO affinity kernel RPM package to the target environment. In the directory where the affinity kernel is located, run the following command to install it:
 
    ```bash
    rpm -ivh kernel-5.10.0-275.0.0.178.oe2203sp4.aarch64.rpm --force
@@ -71,7 +75,7 @@ The network asynchronization feature requires a specific kernel version. Therefo
    grubby --default-kernel 
    ```
 
-   ![](figures/en-us_image_0000002518399390.png)
+   ![Screenshot of the terminal output after running grubby --default-kernel, showing that the current default boot kernel is the KRAIO affinity kernel](figures/en-us_image_0000002518399390.png)
 5. Reboot the server.
 
    ```bash
@@ -88,16 +92,16 @@ The network asynchronization feature requires a specific kernel version. Therefo
 
 2. Log in to the iBMC.
 
-   ![](figures/en-us_image_0000002549879237.png)
+   ![Login page of the iBMC server management platform, where you need to enter the iBMC management IP address in the address bar and then enter the username and password to log in](figures/en-us_image_0000002549879237.png)
 3. Open the virtual console.
 
-   ![](figures/en-us_image_0000002549879235.png)
-4. Forcibly restart the machine.
+   ![Virtual console (KVM) entry under the iBMC remote control menu; click this entry to open the remote desktop ](figures/en-us_image_0000002549879235.png)
+4. Forcibly restart the server.
 
-   ![](figures/en-us_image_0000002549759237.png)
+   ![Forced restart (power off and power on) button and confirmation dialog box on the iBMC power control page](figures/en-us_image_0000002549759237.png)
 5. Select the KRAIO affinity kernel and wait until the restart is complete.
 
-   ![](figures/en-us_image_0000002518239466.png)
+   ![Screenshot of the virtual console startup screen (GRUB menu) showing the KRAIO affinity kernel entry selected and waiting for restart to complete](figures/en-us_image_0000002518239466.png)
 
 ### (Optional) Configuring Bond4<a name="EN-US_TOPIC_0000002518239448"></a>
 
@@ -116,12 +120,13 @@ Implementing bond4 requires coordinated configuration on both the server and net
    display interface brief
    ```
 
-   ![](figures/en-us_image_0000002518399386.png)
+   ![Screenshot of the switch output after running display interface brief, showing that ports 25GE 1/0/33 and 1/0/34 are up and not in an Eth-Trunk](figures/en-us_image_0000002518399386.png)
+
    > ![](public_sys-resources/icon-note.gif) **NOTE:**
-   > As shown in the preceding figure, the ports on the switch corresponding to the two NICs (`eth1` and `eth2`) to form a bond4 group on the server are in the `up` state and not part of any Eth-Trunk group. This example demonstrates bond4 configuration using ports `25GE 1/0/33` and `25GE 1/0/34`.
+   > As shown in the preceding figure, the ports on the switch corresponding to the two NICs (`eth1` and `eth2`) to form a bond4 group on the server are in the `up` state and not part of any Eth-Trunk group. The following uses ports `25GE 1/0/33` and `25GE 1/0/34` as an example to demonstrate bond4 configuration.
 3. Create an Eth-Trunk 12 group and add `25GE 1/0/33` and `25GE 1/0/34` to the group.
 
-   ```txt
+   ```bash
    system-view 
    interface Eth-Trunk 12 
    mode lacp-dynamic 
@@ -141,7 +146,7 @@ Implementing bond4 requires coordinated configuration on both the server and net
    quit
    ```
 
-   ![](figures/en-us_image_0000002518239464.png)
+   ![Screenshot of the command-line output when configuring Eth-Trunk 12 on the switch, showing the result of adding trunk ports and member interfaces to the aggregation group](figures/en-us_image_0000002518239464.png)
 
 **Configuring the Server<a name="section10576182552614"></a>**
 
@@ -190,7 +195,7 @@ To configure NICs `eth1` and `eth2` as a bond4 interface, log in to the server a
    BOOTPROTO=none
    ```
 
-   ![](figures/en-us_image_0000002518239460.png)
+   ![Screenshot of the ifcfg-bond4 configuration file editing interface, showing that IPADDR and NETMASK are added and BOOTPROTO is changed to none](figures/en-us_image_0000002518239460.png)
 6. Restart the network service and bond4 interface.
 
    ```bash
@@ -206,14 +211,14 @@ To configure NICs `eth1` and `eth2` as a bond4 interface, log in to the server a
    ip a
    ```
 
-   ![](figures/en-us_image_0000002518399384.png)
+   ![Screenshot of the address and status output of the bond4 NIC after running the ip a command, showing that bond4 has obtained the configured IP address](figures/en-us_image_0000002518399384.png)
 8. Check the bond4 interface status.
 
    ```bash
    cat /proc/net/bonding/bond4
    ```
 
-   ![](figures/en-us_image_0000002549879231.png)
+   ![Screenshot of the /proc/net/bonding/bond4 file content, showing that Bonding Mode is 802.3ad Dynamic link aggregation and MII Status is up](figures/en-us_image_0000002549879231.png)
 
    The bond4 configuration is correct if the following conditions are met:
    - `Bonding Mode` is `IEEE 802.3ad Dynamic link aggregation`.
@@ -228,7 +233,7 @@ Following successful server-side bond4 setup, verify the `Eth-Trunk 12` configur
 display eth-trunk 12
 ```
 
-![](figures/en-us_image_0000002518239462.png)
+![Screenshot of the switch output after running display eth-trunk 12, showing that Working Mode is Dynamic, Operating Status is up, and the number of up ports is 2](figures/en-us_image_0000002518239462.png)
 
 The bond4 configuration is correct if the following conditions are met:
 
@@ -262,7 +267,7 @@ IPVLAN is a Linux networking driver that enables multiple logical interfaces to 
   docker images
   ```
 
-  ![](figures/en-us_image_0000002549759233.png)
+  ![Screenshot of the image list output after running the docker images command, showing that the openEuler-docker image and its version tag have been loaded successfully](figures/en-us_image_0000002549759233.png)
 - View running Docker containers.
 
   ```bash
@@ -278,13 +283,13 @@ IPVLAN is a Linux networking driver that enables multiple logical interfaces to 
 - Stop a container.
 
   ```bash
-  docker stop <Container_ID>
+  docker stop <container_ID>
   ```
 
 - Remove a container.
 
   ```bash
-  docker rm (-f) <Container_ID>
+  docker rm  (-f) <container_ID>
   ```
 
 - View container networks.
@@ -293,7 +298,7 @@ IPVLAN is a Linux networking driver that enables multiple logical interfaces to 
   docker network ls
   ```
 
-  ![](figures/en-us_image_0000002549879233.png)
+  ![Screenshot of the network list output after running docker network ls, showing the newly created ipvlan_network and its driver type as ipvlan](figures/en-us_image_0000002549879233.png)
 
 **Creating a Docker IPVLAN<a name="title363mcpsimp"></a>**
 
@@ -315,7 +320,7 @@ IPVLAN is a Linux networking driver that enables multiple logical interfaces to 
    sudo systemctl restart docker
    ```
 
-3. Create a Docker IPVLAN network. The following are examples of the configuration commands. Change the parameters based on the site requirements. For details, see [**Table 1**](#parameter-description).
+3. Create a Docker IPVLAN network. The following are examples of the configuration commands. Change the parameters based on the site requirements. For details, see [Table 1](#parameter-description).
 
    ```bash
    docker network create -d ipvlan \
@@ -327,8 +332,8 @@ IPVLAN is a Linux networking driver that enables multiple logical interfaces to 
    ```
 
    > ![](public_sys-resources/icon-note.gif) **NOTE:**
-   > This operation needs to be performed each time the environment is restarted.
-
+   > This operation needs to be performed each time the environment is restarted. 
+    
 **Table 1** Parameter description<a id="parameter-description"></a>
 
 | Parameter          | Description                                 | Value                                                                                            |
@@ -339,7 +344,7 @@ IPVLAN is a Linux networking driver that enables multiple logical interfaces to 
 | ipvlan\_mode | Indicates the IPVLAN mode.                           | <code>l2</code>                                                                                            |
 | parent       | Indicates the name of the network device that functions as the parent interface, which is usually a logical interface that aggregates multiple physical NICs.| Set <code>parent</code> as the name of the network device, which can be a bond4 NIC or a single NIC, for example, <code>enp24s0f0np0 ipvlan_network</code>. The network name is <code>ipvlan_network</code>.           |
 
-![](figures/en-us_image_0000002506216367.png)
+![Screenshot of the output after restarting the Docker service to view the IPVLAN network and container NIC, which is used to confirm that the Docker service has started after the environment restart](figures/en-us_image_0000002506216367.png)
 
 ### (Optional) Creating Docker Containers<a name="EN-US_TOPIC_0000002549879223"></a>
 
@@ -373,7 +378,6 @@ This document uses four instances in a Docker-based environment with bond4 and I
    ```
 
    > ![](public_sys-resources/icon-note.gif) **NOTE:**
-   >
    > Container creation parameters:
    >
    > - `cpus`: number of CPU cores used by a container. In this document, two cores are used for testing.
@@ -417,8 +421,8 @@ To enable the network asynchronization feature on Redis, install the related dep
    cp /usr/local/lib/libconfig.so.15 /usr/lib64
    ```
 
-4. Download the patch package of the network asynchronization feature for Redis 7.0.15 as instructed in [**Table 2**](#os-and-software-requirements).
-5. Download the [KRAIO library](https://gitcode.com/boostkit/Redis/releases/download/BoostDB_Redis_1130/kraio.zip) and decompress the package.
+4. See [Table 2](#os-and-software-requirements) to download the patch package for the network asynchronization feature that matches Redis 7.0.15.
+5. See [Table 2](#os-and-software-requirements) to download the KRAIO library and decompress it.
 6. Create a `/etc/kraio` folder and copy the `kraio.conf` file in `kraio` to `/etc/kraio`.
 
    ```bash
@@ -436,16 +440,16 @@ To enable the network asynchronization feature on Redis, install the related dep
    export LD_LIBRARY_PATH=$LD_LIBRARY_PATH:/usr/lib64:/usr/lib
    ```
 
-8. Move the `redis-7.0.15-adapt-iouring.patch` file in `Redis` to the Redis source code directory and apply the patch.
+8. Move `src/Redis-7.0.15/feature-patches/0001-adapt-iouring.patch` in `Redis` to the Redis source code directory, and apply the patch.
    > ![](public_sys-resources/icon-note.gif) **NOTE:**
    > Redis 7.0.15 is used as an example. For Redis 6.0.20, move the `redis-6.0.20-adapt-iouring.patch` file to the Redis source code directory and apply the patch. In the subsequent operations, replace the version number in commands.
 
    ```bash
-   git clone https://gitcode.com/BoostKit/Redis.git
+   git clone https://gitcode.com/boostkit/Redis.git
    cd Redis
-   cp redis-7.0.15-adapt-iouring.patch path/redis-7.0.15/
+   cp src/Redis-7.0.15/feature-patches/0001-adapt-iouring.patch path/redis-7.0.15/
    cd path/redis-7.0.15
-   patch -p1 < redis-7.0.15-adapt-iouring.patch
+   patch -p1 < 0001-adapt-iouring.patch
    ```
 
 9. Recompile Redis.
@@ -474,10 +478,10 @@ To enable the network asynchronization feature on Redis, install the related dep
 11. During the testing, run the following command on the server. If any `iou-sqp-*` thread is displayed, the feature is successfully enabled.
 
     ```bash
-    top -Hp <redis-server_instance_pid>
+    top -Hp <redis-server_instance_PID>
     ```
 
-    ![](figures/en-us_image_0000002518239470.png)
+    ![Screenshot of the thread list after running the top -Hp command, where iou-sqp-* threads appear, proving that the network asynchronization feature has been enabled successfully](figures/en-us_image_0000002518239470.png)
 
 ## Verifying the Feature<a name="EN-US_TOPIC_0000002549759225"></a>
 
@@ -486,7 +490,7 @@ To enable the network asynchronization feature on Redis, install the related dep
 1. On the server, access the four Docker containers, and start a redis-server instance with network asynchronization enabled in each Docker container.
 
    ```bash
-   docker exec -it {Container_name} bash
+   docker exec -it {container_name} bash 
    ```
 
    - For Redis 6.0.20:
@@ -514,23 +518,23 @@ To enable the network asynchronization feature on Redis, install the related dep
    > - `client` is a parameter of `-c`, indicating the optimal number of concurrent connections. The default value is `200`, which can be changed as required.
    > - `size` is a parameter of `-d`, which is `3` (bytes) by default and can be changed to `256` or other values.
 
-   ```txt
+   ```bash
    #!/bin/bash 
     
    REDIS_PATH="xxx1" # Redis directory
    REDIS_PORT=6379 
    REDIS_SERVER_IP_PREFIX="192.168.xx" 
-   redis_server_ip_suffix=128 # Start IP address suffix of the server
-   instances=4 # Number of instances
-   client=200 # Parameter of -c
-   size=3  # Parameter of -d, which is 3 by default
+   redis_server_ip_suffix=128 # Start IP address suffix on the server side 
+   instances=4 # Number of instances 
+   client=200 # -c parameter 
+   size=3  # -d parameter, which is 3 by default 
     
-   # Stop the redis-benchmark process and clear test data logs.
+   # Stop the redis-benchmark process and clear the test data logs. 
    pkill redis-benchmark 
-   DATA_LOG="xxx2" # Directory for storing performance test results
+   DATA_LOG="xxx2" # Directory for storing performance data results
    mkdir -p $DATA_LOG 
     
-   # Perform the redis-benchmark stress test on the client.
+   # Perform the redis-benchmark stress test on the client. 
    job_ids="" 
    for (( instance=1; instance<=instances; instance++ )); do 
        REDIS_SERVER_IP="${REDIS_SERVER_IP_PREFIX}.${redis_server_ip_suffix}" 
@@ -541,7 +545,7 @@ To enable the network asynchronization feature on Redis, install the related dep
        ((redis_server_ip_suffix++)) 
    done 
     
-   # Wait for redis-benchmark to complete.
+   # Wait for redis-benchmark to complete. 
    echo "Waiting for the $instances jobs: SET, GET" 
    wait $job_ids
    ```
@@ -557,7 +561,7 @@ To enable the network asynchronization feature on Redis, install the related dep
 1. Start a Docker container in the server environment and deploy the container in primary/secondary replication mode as instructed in [Redis Deployment Guide](https://www.hikunpeng.com/document/detail/en/kunpengdbs/ecosystemEnable/Redis/kunpengredis_04_0001.html).
 2. Start redis_benchmark on the client to perform the test. Replace `$HOST` in the command with the IP address of the server, `$PORT` with the port number of the primary Redis, and `redis-benchmark` with the actual path.
 
-   ```txt
+   ```bash
    redis-path/src/redis-benchmark -h $HOST -p $PORT -c 200 -n 10000000 -r 10000000 -t set,get --threads 20
    ```
 
@@ -605,7 +609,7 @@ This section describes how to prepare for and perform a performance stress test 
    > For Redis 6.0.20, replace the directory in the command in [step 5](#li324mcpsimp) with the directory of Redis 6.0.20. Other operations are the same as those of Redis 7.0.15.
 
    ```bash
-   docker exec -it {Container_name} bash
+   docker exec -it {container_name} bash 
    cd path/redis-7.0.15 
    ./src/redis-server ./redis.conf --bind 0.0.0.0 --port 6379
    ```
@@ -627,17 +631,17 @@ This section describes how to prepare for and perform a performance stress test 
    REDIS_PATH="xxx1" # Redis directory
    REDIS_PORT=6379 
    REDIS_SERVER_IP_PREFIX="192.168.xx" 
-   redis_server_ip_suffix=128 # Start IP address suffix of the server
-   instances=4 # Number of instances
-   client=200 # Parameter of -c
-   size=3  # Parameter of -d, which is 3 by default
+   redis_server_ip_suffix=128 # Start IP address suffix on the server side 
+   instances=4 # Number of instances 
+   client=200 # -c parameter 
+   size=3  # -d parameter, which is 3 by default 
     
-   # Stop the redis-benchmark process and clear test data logs.
+   # Stop the redis-benchmark process and clear the test data logs. 
    pkill redis-benchmark 
-   DATA_LOG="xxx2" # Directory for storing performance test results
+   DATA_LOG="xxx2" # Directory for storing performance data results
    mkdir -p $DATA_LOG 
     
-   # Perform the redis-benchmark stress test on the client.
+   # Perform the redis-benchmark stress test on the client. 
    job_ids="" 
    for (( instance=1; instance<=instances; instance++ )); do 
        REDIS_SERVER_IP="${REDIS_SERVER_IP_PREFIX}.${redis_server_ip_suffix}" 
@@ -648,7 +652,7 @@ This section describes how to prepare for and perform a performance stress test 
        ((redis_server_ip_suffix++)) 
    done 
     
-   # Wait for redis-benchmark to complete.
+   # Wait for redis-benchmark to complete. 
    echo "Waiting for the $instances jobs: SET, GET" 
    wait $job_ids
    ```
@@ -715,7 +719,7 @@ After all tests are complete, cancel bond4 configuration and restore the environ
    nmcli con down bond4
    ```
 
-3. Remove physical interfaces from the bond.
+3. Remove physical ports from the bond.
 
    ```bash
    nmcli con delete bond-slave-eth1 
@@ -760,7 +764,7 @@ IPVLAN is still marked as an experimental function in Docker.
 
 2. Press `i` to enter the insert mode and modify the field (if the file already contains content, add the following content to the top).
 
-   ```txt
+   ```json
    { 
       "experimental": true 
    }
@@ -790,7 +794,7 @@ Address space layout randomization (ASLR) is a security technology against buffe
 echo 2 >/proc/sys/kernel/randomize_va_space
 ```
 
-![](figures/en-us_image_0000002518399388.png)
+![ASLR security hardening operation screenshot: running the echo command in the command line to write 2 to randomize_va_space to enable ASLR](figures/en-us_image_0000002518399388.png)
 
 ## Acronyms and Abbreviations<a name="EN-US_TOPIC_0000002518399382"></a>
 
@@ -803,7 +807,7 @@ echo 2 >/proc/sys/kernel/randomize_va_space
 
 ## Change History
 
-| Date|Description|
+| Date| Description|
 | ---------- |----------------------------------------------------- |
-| 2026-06-30 | This issue is the second official release. Updated the *Redis Network Asynchronization Feature Guide* and added the operation guide for enabling the poll function and performing the local loopback stress test.|
-| 2026-03-30 | This issue is the first official release.                                               |
+| 2026-06-30 | This is the second official release. Updated the *Redis Network Asynchronization Feature Guide* and added the operation guide for enabling the poll function and performing the local loopback stress test. |
+| 2025-12-30 | This is the first official release.                                                |
