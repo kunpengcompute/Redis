@@ -1,6 +1,6 @@
 # Redis Network Asynchronization Feature Guide
 
-<!-- md-trans-meta sourceCommit=4fbfcf34c79d1d3316954049e2895aa3ec0288ea translatedAt=2026-11-10T02:16:23.814Z pushedAt=2026-11-13T03:09:37.201Z nl=2 -->
+<!-- md-trans-meta sourceCommit=9e87a717ce572d8cb767b4d736aa84b7310009a6 translatedAt=2026-11-19T07:46:31.794Z pushedAt=2026-11-24T07:33:56.992Z nl=2 -->
 
 This document describes the Redis network asynchronization feature. The feature implements the Kunpeng Redis Asynchronous I/O (KRAIO) algorithm in open-source Redis via patch files and the KRAIO library, and configures the KRAIO affinity kernel to enable non-blocking execution of Redis services for higher throughput. This document is intended for users who deploy Redis and verify Redis performance on new Kunpeng 920 processor models or Kunpeng 950 processors running the openEuler OS.
 
@@ -123,7 +123,7 @@ Implementing bond4 requires coordinated configuration on both the server and net
    ![Screenshot of the switch output after running display interface brief, showing that ports 25GE 1/0/33 and 1/0/34 are up and not in an Eth-Trunk](figures/en-us_image_0000002518399386.png)
 
    > ![](public_sys-resources/icon-note.gif) **NOTE:**
-   > As shown in the preceding figure, the ports on the switch corresponding to the two NICs (`eth1` and `eth2`) to form a bond4 group on the server are in the `up` state and not part of any Eth-Trunk group. The following uses ports `25GE 1/0/33` and `25GE 1/0/34` as an example to demonstrate bond4 configuration.
+   > As shown in the preceding figure, the switch ports corresponding to the two NICs (`eth1` and `eth2`) used to form a bond4 group on the server are in the `up` state and not part of any Eth-Trunk group. The following uses ports `25GE 1/0/33` and `25GE 1/0/34` as an example to demonstrate bond4 configuration.
 3. Create an Eth-Trunk 12 group and add `25GE 1/0/33` and `25GE 1/0/34` to the group.
 
    ```bash
@@ -245,7 +245,7 @@ The bond4 configuration is correct if the following conditions are met:
 
 If you need to set up a Docker-based environment with bond4 and IPVLAN configurations, create an IPVLAN as instructed in this section. Otherwise, skip this section.
 
-IPVLAN is a Linux networking driver that enables multiple logical interfaces to share a single physical network interface with minimal overhead. This architecture reduces MAC address conflicts in large-scale deployments and optimizes switch performance by minimizing MAC table entries.
+IPVLAN is a Linux networking driver that enables multiple logical interfaces to share a single physical network interface with minimal overhead. This architecture reduces MAC address conflicts in large-scale deployments and lowers switch resource consumption by minimizing MAC table entries.
 
 **Common Commands<a name="title343mcpsimp"></a>**
 
@@ -320,7 +320,7 @@ IPVLAN is a Linux networking driver that enables multiple logical interfaces to 
    sudo systemctl restart docker
    ```
 
-3. Create a Docker IPVLAN network. The following are examples of the configuration commands. Change the parameters based on the site requirements. For details, see [Table 1](#parameter-description).
+3. Create a Docker IPVLAN network. The following are examples of the configuration commands. Change the parameters according to the actual situation. For details, see [Table 3](#parameter-description).
 
    ```bash
    docker network create -d ipvlan \
@@ -332,17 +332,17 @@ IPVLAN is a Linux networking driver that enables multiple logical interfaces to 
    ```
 
    > ![](public_sys-resources/icon-note.gif) **NOTE:**
-   > This operation needs to be performed each time the environment is restarted. 
-    
-**Table 1** Parameter description<a id="parameter-description"></a>
+   > This operation needs to be performed each time the environment is restarted.  
+   
+**Table 3** Parameter description<a id="parameter-description"></a>
 
-| Parameter          | Description                                 | Value                                                                                            |
+| Parameter           | Description                                  | Value                                                                                             |
 | ------------ | ----------------------------------- | ---------------------------------------------------------------------------------------------- |
-| subnet       | Indicates the subnet.                                 | Change the value of this parameter to the network segment of the environment. The network segment must be the same as that of the NIC IP address.                                                             |
-| ip-range     | Indicates the range of IP addresses allocated by Docker to containers.                 | In the preceding example, the start IP address of Docker containers is <code>192.168.\*\*\*.128</code>. If this line is deleted, the start IP address of Docker containers is <code>192.168.\*\*\*.2</code> by default.|
-| gateway      | Indicates the gateway.                                 | Change the value of this parameter to the network segment of the environment. The network segment must be the same as that of the NIC IP address.                                                             |
-| ipvlan\_mode | Indicates the IPVLAN mode.                           | <code>l2</code>                                                                                            |
-| parent       | Indicates the name of the network device that functions as the parent interface, which is usually a logical interface that aggregates multiple physical NICs.| Set <code>parent</code> as the name of the network device, which can be a bond4 NIC or a single NIC, for example, <code>enp24s0f0np0 ipvlan_network</code>. The network name is <code>ipvlan_network</code>.           |
+| subnet       | Indicates the subnet.                                  | Change the value of this parameter to the network segment of the environment. The network segment must be the same as that of the NIC IP address.                                                              |
+| ip-range     | Indicates the range of IP addresses allocated by Docker to containers.                  | In the preceding example, the start IP address of Docker containers is <code>192.168.\*\*\*.128</code>. If this line is deleted, the start IP address of Docker containers is <code>192.168.\*\*\*.2</code> by default. |
+| gateway      | Indicates the gateway.                                  | Change the value of this parameter to the network segment of the environment. The network segment must be the same as that of the NIC IP address.                                                              |
+| ipvlan\_mode | Indicates the IPVLAN mode.                            | `l2`                                                                                             |
+| parent       | Indicates the name of the network device that functions as the parent interface, which is usually a logical interface that aggregates multiple physical NICs. | Set <code>parent</code> to the name of the network device, which can be a bond4 NIC or a single NIC, for example, <code>enp24s0f0np0 ipvlan_network</code>. The network name is <code>ipvlan_network</code>.            |
 
 ![Screenshot of the output after restarting the Docker service to view the IPVLAN network and container NIC, which is used to confirm that the Docker service has started after the environment restart](figures/en-us_image_0000002506216367.png)
 
@@ -442,7 +442,7 @@ To enable the network asynchronization feature on Redis, install the related dep
 
 8. Move `src/Redis-7.0.15/feature-patches/0001-adapt-iouring.patch` in `Redis` to the Redis source code directory, and apply the patch.
    > ![](public_sys-resources/icon-note.gif) **NOTE:**
-   > Redis 7.0.15 is used as an example. For Redis 6.0.20, move the `redis-6.0.20-adapt-iouring.patch` file to the Redis source code directory and apply the patch. In the subsequent operations, replace the version number in commands.
+   > Redis 7.0.15 is used as an example. For Redis 6.0.20, move the `0001-adapt-iouring.patch` file to the Redis source code directory and then apply the patch. In the subsequent operations, replace the version numbers in commands.
 
    ```bash
    git clone https://gitcode.com/boostkit/Redis.git
@@ -521,17 +521,17 @@ To enable the network asynchronization feature on Redis, install the related dep
    ```bash
    #!/bin/bash 
     
-   REDIS_PATH="xxx1" # Redis directory
+   REDIS_PATH="xxx1" # Directory where Redis is located
    REDIS_PORT=6379 
    REDIS_SERVER_IP_PREFIX="192.168.xx" 
    redis_server_ip_suffix=128 # Start IP address suffix on the server side 
    instances=4 # Number of instances 
    client=200 # -c parameter 
-   size=3  # -d parameter, which is 3 by default 
+   size=3  # -d parameter, which defaults to 3 
     
    # Stop the redis-benchmark process and clear the test data logs. 
    pkill redis-benchmark 
-   DATA_LOG="xxx2" # Directory for storing performance data results
+   DATA_LOG="xxx2" # Performance data result storage directory
    mkdir -p $DATA_LOG 
     
    # Perform the redis-benchmark stress test on the client. 
@@ -559,7 +559,7 @@ To enable the network asynchronization feature on Redis, install the related dep
 ### Testing Functions (Primary/Secondary Replication Mode)<a name="EN-US_TOPIC_0000002549879229"></a>
 
 1. Start a Docker container in the server environment and deploy the container in primary/secondary replication mode as instructed in [Redis Deployment Guide](https://www.hikunpeng.com/document/detail/en/kunpengdbs/ecosystemEnable/Redis/kunpengredis_04_0001.html).
-2. Start redis_benchmark on the client to perform the test. Replace `$HOST` in the command with the IP address of the server, `$PORT` with the port number of the primary Redis, and `redis-benchmark` with the actual path.
+2. Start redis-benchmark on the client to perform the test. Replace `$HOST` in the command with the IP address of the server, `$PORT` with the port number of the primary Redis, and `redis-benchmark` with the actual path.
 
    ```bash
    redis-path/src/redis-benchmark -h $HOST -p $PORT -c 200 -n 10000000 -r 10000000 -t set,get --threads 20
@@ -628,17 +628,17 @@ This section describes how to prepare for and perform a performance stress test 
    ```bash
    #!/bin/bash 
     
-   REDIS_PATH="xxx1" # Redis directory
+   REDIS_PATH="xxx1" # Directory where Redis is located
    REDIS_PORT=6379 
    REDIS_SERVER_IP_PREFIX="192.168.xx" 
    redis_server_ip_suffix=128 # Start IP address suffix on the server side 
    instances=4 # Number of instances 
    client=200 # -c parameter 
-   size=3  # -d parameter, which is 3 by default 
+   size=3  # -d parameter, which defaults to 3 
     
    # Stop the redis-benchmark process and clear the test data logs. 
    pkill redis-benchmark 
-   DATA_LOG="xxx2" # Directory for storing performance data results
+   DATA_LOG="xxx2" # Performance data result storage directory
    mkdir -p $DATA_LOG 
     
    # Perform the redis-benchmark stress test on the client. 
@@ -683,6 +683,47 @@ Command for performing a stress test on the client:
 ```bash
 numactl --cpunodebind=$numa_code redis-benchmark -h 127.0.0.1 -p $port -P 1 -c $client -d 3 -n 10000000 -r 10000000 -t set,get --threads 20 -q
 ```
+
+#### Performance Testing of Zero-Copy Optimization for Redis Large-Packet Scenarios
+
+The test environment consists of Redis 7.0.15, a 100GE NIC, and a 2U8G server container. First complete the KRAIO installation and enablement described earlier, and verify that the client can access the server container's IP address. The following tests are intended only for isolated environments and must not be run against production instances.
+
+The default value of `zero_copy` in `/etc/kraio/kraio.conf` is `1`. The baseline is set to `0`, and the optimization test is set to `1`. After each modification, the old Redis instance must be stopped and then restarted for the configuration to take effect. The two groups of tests must keep the server, client, CPU binding, data size, and concurrency conditions consistent.
+
+1. In the server container, edit the configuration, set `zero_copy` to `0`, and then start the baseline instance. CPU 94 and 95 are only examples. Replace them according to the actual available CPUs of the container.
+
+   ```bash
+   vi /etc/kraio/kraio.conf
+   # Modify the existing zero_copy configuration item to 0 and save it.
+   cd redis-7.0.15
+   LD_LIBRARY_PATH=/usr/lib64 taskset -c 94,95 src/redis-server redis.conf --save ""
+   ```
+
+2. On another terminal of the server, execute SET to prepare data. This step is not counted in the GET performance statistics.
+
+   ```bash
+   cd redis-7.0.15
+   src/redis-benchmark -h 127.0.0.1 -p 6379 -d 256000 -n 3000000 -r 10000 -t set
+   ```
+
+3. On two remote clients, execute the GET test simultaneously. Replace the server container IP address with the actual address, and record the throughput respectively.
+
+   ```bash
+   cd redis-7.0.15
+   src/redis-benchmark -h <server_container_IP_address> -p 6379 -c 500 -n 10000000 -r 10000 -t get --threads 20
+   ```
+
+4. Wait for the test to complete, and stop the test instance on another terminal of the server. If authentication is configured, add the corresponding authentication parameters.
+
+   ```bash
+   src/redis-cli -h 127.0.0.1 -p 6379 shutdown nosave
+   ```
+
+5. Change `zero_copy` to `1`, restart the instance, and repeat step 2 and step 3. Perform multiple rounds of tests for the baseline and optimization configurations respectively, and compare the multi-round average of the sum of the throughput on the two clients. The improvement ratio is calculated as `(Optimized average throughput – Baseline average throughput)/Baseline average throughput × 100%`.
+
+The commands above only validate the GET workload. SET is used solely to preload data, so no conclusion about SET performance improvement can be drawn from these results. This documentation revision did not include a new run on actual hardware. The performance gains in the target environment should be determined by retesting under the same workload.
+
+If the results are unstable, check for network packet capture jobs and other sources of interference. Stop non-essential tasks only after confirming that doing so will not affect the business and after obtaining approval, and then retest under the same conditions. Modifying the NetworkManager management policy or restarting network services may disrupt connectivity. Such changes should be evaluated separately in an isolated environment and are not default steps for this test.
 
 ## Maintaining the Feature<a name="EN-US_TOPIC_0000002518399374"></a>
 
@@ -779,12 +820,12 @@ IPVLAN is still marked as an experimental function in Docker.
 
 ## FAQs<a name="EN-US_TOPIC_0000002518239456"></a>
 
-**Table 1** Redis network asynchronization FAQs<a id="redis-network-asynchronization-faqs"></a>
+**Table 4** Redis network asynchronization FAQs<a id="redis-network-asynchronization-faqs"></a>
 
-| No.| Question                                                                                                           | Answer                                              |
+| No. | Question                                                                                                            | Answer                                               |
 | -- | ------------------------------------------------------------------------------------------------------------- | ------------------------------------------------ |
-| 1  | In high-concurrency scenarios where multiple instances (the number of instances is equal to the number of CPUs) run on a Redis server, if the AOF function is enabled for testing, the Redis log outputs "Asynchronous AOF fsync is taking too long (disk is busy?)".| The Redis log indicates that the redis-server is experiencing insufficient drive bandwidth. You can increase the drive bandwidth to resolve the issue.|
-| 2  | In high-concurrency scenarios where multiple instances (the number of instances is equal to the number of CPUs) run on a Redis server, the throughput decreases as the number of connections increases during stress tests.                                                            | The <code>htop</code> command output shows that the system bottleneck lies in insufficient NIC queues. You can add NIC queues or NICs to resolve the issue.           |
+| 1  | In high-concurrency scenarios where multiple instances (the number of instances is equal to the number of CPUs) run on a Redis server, if the AOF function is enabled for testing, the Redis log outputs "Asynchronous AOF fsync is taking too long (disk is busy?)". | The Redis log indicates that the redis-server is experiencing insufficient drive bandwidth. You can increase the drive bandwidth to resolve the issue. |
+| 2  | In high-concurrency scenarios where multiple instances (the number of instances is equal to the number of CPUs) run on a Redis server, the throughput decreases as the number of connections increases during stress tests.                                                             | The <code>htop</code> command output shows that the system bottleneck lies in insufficient NIC queues. You can add NIC queues or NICs to resolve the issue.            |
 
 ## Security Check and Hardening<a name="EN-US_TOPIC_0000002518239450"></a>
 
@@ -798,16 +839,15 @@ echo 2 >/proc/sys/kernel/randomize_va_space
 
 ## Acronyms and Abbreviations<a name="EN-US_TOPIC_0000002518399382"></a>
 
-| **Acronym/Abbreviation**| **Full Spelling**                          |
+| **Acronym/Abbreviation** | **Full Spelling**                           |
 | ------- | ---------------------------------- |
 | KRAIO   | Kunpeng Redis Asynchronous I/O     |
 | LACP    | Link Aggregation Control Protocol  |
-| AE      | asynchronous event                |
-| ASLR    | address space layout randomization|
+| AE      | asynchronous event                 |
+| ASLR    | address space layout randomization |
 
 ## Change History
 
-| Date| Description|
-| ---------- |----------------------------------------------------- |
-| 2026-06-30 | This is the second official release. Updated the *Redis Network Asynchronization Feature Guide* and added the operation guide for enabling the poll function and performing the local loopback stress test. |
-| 2025-12-30 | This is the first official release.                                                |
+| Version | Date | Description |
+| --- | --- | --- |
+| 01 | 2026-12-30 | This is the first official release. |
