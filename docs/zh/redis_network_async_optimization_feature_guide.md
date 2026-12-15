@@ -390,7 +390,7 @@ IPVLAN是一种Linux网络设备驱动，它提供了一种轻量级的方式来
 1. 下载所需依赖。
 
    ```bash
-   yum -y install wget git vim tar make gcc gcc-c++ libatomic texinfo libtool
+   yum -y install wget git vim tar make gcc gcc-c++ libatomic texinfo libtool patch
    ```
 
 2. 安装liburing.a依赖库。
@@ -406,8 +406,10 @@ IPVLAN是一种Linux网络设备驱动，它提供了一种轻量级的方式来
 
 3. 安装libconfig依赖库。
 
+   本文档以openEuler-26.09分支中的libconfig 1.8.2为例进行操作指导，其他版本可参照执行。示例中的文件名和路径名称仅供参考；使用其他版本时，请根据实际情况替换命令中对应的文件名和路径名称。
+
    ```bash
-   git clone https://atomgit.com/src-openeuler/libconfig.git
+   git clone -b openEuler-26.09 --single-branch https://atomgit.com/src-openeuler/libconfig.git
    cd libconfig
    tar -zxvf v1.8.2.tar.gz
    cd libconfig-1.8.2
